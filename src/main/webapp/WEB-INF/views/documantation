@@ -1,0 +1,20 @@
+ajouter le projet a tomcat local par run > ..
+http://localhost:8080/gestion_Etudentes_web_war_exploded/students
+http://localhost:8080/gestion_Etudentes_web_war_exploded/classes
+http://localhost:8080/gestion_Etudentes_web_war_exploded/enseignants
+ajoute fichier war to deploiement
+
+API:
+http://localhost:8080/gestion_Etudentes_web_war_exploded/students
+http://localhost:8080/gestion_Etudentes_web_war_exploded/enseignants
+http://localhost:8080/gestion_Etudentes_web_war_exploded/filieres
+http://localhost:8080/gestion_Etudentes_web_war_exploded/matieres
+http://localhost:8080/gestion_Etudentes_web_war_exploded/notes
+ajoute fichier war to deploiement
+
+API:
+http://localhost:8080/gestion_Etudentes_web_war_exploded/students
+http://localhost:8080/gestion_Etudentes_web_war_exploded/enseignants
+http://localhost:8080/gestion_Etudentes_web_war_exploded/filieres
+http://localhost:8080/gestion_Etudentes_web_war_exploded/matieres
+http://localhost:8080/gestion_Etudentes_web_war_exploded/notes

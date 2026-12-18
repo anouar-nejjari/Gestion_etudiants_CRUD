@@ -1,0 +1,13 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="${pageContext.request.contextPath}/students">Gestion scolaire</a>
+        <div class="navbar-nav flex-row flex-wrap gap-2">
+            <a class="nav-link" href="${pageContext.request.contextPath}/students">Étudiants</a>
+            <a class="nav-link" href="${pageContext.request.contextPath}/classes">Classes</a>
+            <a class="nav-link" href="${pageContext.request.contextPath}/enseignants">Enseignants</a>
+            <a class="nav-link" href="${pageContext.request.contextPath}/filieres">Filières</a>
+            <a class="nav-link" href="${pageContext.request.contextPath}/matieres">Matières</a>
+            <a class="nav-link" href="${pageContext.request.contextPath}/notes">Notes</a>
+        </div>
+    </div>
+</nav>
