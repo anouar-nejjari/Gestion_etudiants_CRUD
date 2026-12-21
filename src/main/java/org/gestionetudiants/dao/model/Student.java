@@ -7,6 +7,9 @@ public class Student {
     private String firstNameStudent;
     private String lastNameStudent;
     private Date dateBirthStudent;
+    private Integer idClasse;
+    private String nomClasse;
+    private String nomFiliere;
 
     public Student() {
     }
@@ -47,6 +50,30 @@ public class Student {
 
     public void setDateBirthStudent(Date dateBirthStudent) {
         this.dateBirthStudent = dateBirthStudent;
+    }
+
+    public Integer getIdClasse() {
+        return idClasse;
+    }
+
+    public void setIdClasse(Integer idClasse) {
+        this.idClasse = idClasse;
+    }
+
+    public String getNomClasse() {
+        return nomClasse;
+    }
+
+    public void setNomClasse(String nomClasse) {
+        this.nomClasse = nomClasse;
+    }
+
+    public String getNomFiliere() {
+        return nomFiliere;
+    }
+
+    public void setNomFiliere(String nomFiliere) {
+        this.nomFiliere = nomFiliere;
     }
 
     @Override

@@ -24,6 +24,7 @@ import java.util.List;
 public class NoteServlet extends HttpServlet {
     private static final String LIST_VIEW = "/WEB-INF/views/noteList.jsp";
     private static final String FORM_VIEW = "/WEB-INF/views/noteForm.jsp";
+    private static final int PAGE_SIZE = 10;
     private IDaoNote notes;
     private IDaoStudent students;
     private IDaoMatiere matieres;
@@ -73,8 +74,49 @@ public class NoteServlet extends HttpServlet {
     private void showList(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, ServletException, IOException {
         takeFlash(request);
-        request.setAttribute("notes", notes.getAllNotes());
+
+        String search = getSearchParameter(request);
+        int page = parsePage(request, response);
+        if (page == 0) return;
+        int totalItems = notes.countNotes(search);
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalItems / PAGE_SIZE));
+        page = Math.min(page, totalPages);
+
+        request.setAttribute("notes", notes.searchNotes(search, (page - 1) * PAGE_SIZE, PAGE_SIZE));
+        setPaginationAttributes(request, search, page, totalPages, totalItems,
+                "/notes", "Étudiant, matière, évaluation ou note");
         request.getRequestDispatcher(LIST_VIEW).forward(request, response);
+    }
+
+    private void setPaginationAttributes(HttpServletRequest request, String search, int page,
+                                         int totalPages, int totalItems, String listPath,
+                                         String searchPlaceholder) {
+        request.setAttribute("search", search);
+        request.setAttribute("currentPage", page);
+        request.setAttribute("totalPages", totalPages);
+        request.setAttribute("firstPage", Math.max(1, page - 2));
+        request.setAttribute("lastPage", Math.min(totalPages, page + 2));
+        request.setAttribute("totalItems", totalItems);
+        request.setAttribute("listPath", listPath);
+        request.setAttribute("searchPlaceholder", searchPlaceholder);
+    }
+
+    private String getSearchParameter(HttpServletRequest request) {
+        String search = request.getParameter("q");
+        return search == null ? "" : search.trim();
+    }
+
+    private int parsePage(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        String value = request.getParameter("page");
+        try {
+            int page = value == null || value.isBlank() ? 1 : Integer.parseInt(value);
+            if (page > 0) return page;
+        } catch (NumberFormatException ignored) {
+            // Une erreur HTTP explicite est renvoyée ci-dessous.
+        }
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Numéro de page invalide");
+        return 0;
     }
 
     @Override

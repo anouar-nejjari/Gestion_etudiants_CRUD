@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c"   uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
@@ -49,6 +49,23 @@
                     <input type="date" class="form-control" id="dateBirth"
                            name="dateBirthStudent" required
                            value="<fmt:formatDate value='${student.dateBirthStudent}' pattern='yyyy-MM-dd'/>">
+                </div>
+
+                <div class="mb-4">
+                    <label for="idClasse" class="form-label">Classe</label>
+                    <select class="form-select" id="idClasse" name="idClasse">
+                        <option value="">Aucune classe</option>
+                        <c:forEach var="classe" items="${classes}">
+                            <option value="${classe.idClasse}"
+                                ${student.idClasse == classe.idClasse ? 'selected' : ''}>
+                                <c:out value="${classe.nomClasse}"/> -
+                                <c:out value="${classe.nomFiliere}" default="Filière inconnue"/>
+                            </option>
+                        </c:forEach>
+                    </select>
+                    <c:if test="${empty classes}">
+                        <div class="form-text">Aucune classe disponible. Créez d'abord une classe.</div>
+                    </c:if>
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">

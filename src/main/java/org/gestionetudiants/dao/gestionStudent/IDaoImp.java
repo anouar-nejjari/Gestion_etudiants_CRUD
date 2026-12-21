@@ -7,6 +7,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,13 +30,26 @@ public class IDaoImp implements IDaoStudent {
     }
 
     private static final String INSERT =
-            "INSERT INTO students(firstNameStudent, lastNameStudent, dateBirthStudent) VALUES (?, ?, ?)";
+            "INSERT INTO students(firstNameStudent, lastNameStudent, dateBirthStudent, idClasse) "
+                    + "VALUES (?, ?, ?, ?)";
     private static final String SELECT_ALL =
-            "SELECT id, firstNameStudent, lastNameStudent, dateBirthStudent FROM students";
+            "SELECT s.id, s.firstNameStudent, s.lastNameStudent, s.dateBirthStudent, s.idClasse, "
+                    + "c.nomClasse, f.nom_filiere AS nomFiliere "
+                    + "FROM students s "
+                    + "LEFT JOIN Classe c ON s.idClasse = c.idClasse "
+                    + "LEFT JOIN filiere f ON c.idFiliere = f.id_filiere";
     private static final String SELECT_BY_ID =
-            SELECT_ALL + " WHERE id = ?";
+            SELECT_ALL + " WHERE s.id = ?";
+    private static final String SEARCH_FILTER =
+            " WHERE s.firstNameStudent LIKE ? OR s.lastNameStudent LIKE ? "
+                    + "OR c.nomClasse LIKE ? OR f.nom_filiere LIKE ?";
+    private static final String COUNT_ALL =
+            "SELECT COUNT(DISTINCT s.id) FROM students s "
+                    + "LEFT JOIN Classe c ON s.idClasse = c.idClasse "
+                    + "LEFT JOIN filiere f ON c.idFiliere = f.id_filiere";
     private static final String UPDATE =
-            "UPDATE students SET firstNameStudent = ?, lastNameStudent = ?, dateBirthStudent = ? WHERE id = ?";
+            "UPDATE students SET firstNameStudent = ?, lastNameStudent = ?, dateBirthStudent = ?, "
+                    + "idClasse = ? WHERE id = ?";
     private static final String DELETE =
             "DELETE FROM students WHERE id = ?";
 
@@ -50,6 +64,7 @@ public class IDaoImp implements IDaoStudent {
             ps.setString(1, st.getFirstNameStudent());
             ps.setString(2, st.getLastNameStudent());
             ps.setDate(3, new java.sql.Date(st.getDateBirthStudent().getTime()));
+            setNullableClasseId(ps, 4, st.getIdClasse());
             ps.executeUpdate();
         }
     }
@@ -65,6 +80,53 @@ public class IDaoImp implements IDaoStudent {
             }
         }
         return students;
+    }
+
+    @Override
+    public List<Student> searchStudents(String search, int offset, int limit) throws SQLException {
+        List<Student> students = new ArrayList<>();
+        String sql = SELECT_ALL + SEARCH_FILTER + " ORDER BY s.id LIMIT ? OFFSET ?";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            ps.setInt(5, limit);
+            ps.setInt(6, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    students.add(mapRow(rs));
+                }
+            }
+        }
+        return students;
+    }
+
+    @Override
+    public List<Student> searchStudents(String search) throws SQLException {
+        List<Student> students = new ArrayList<>();
+        String sql = SELECT_ALL + SEARCH_FILTER + " ORDER BY s.id";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    students.add(mapRow(rs));
+                }
+            }
+        }
+        return students;
+    }
+
+    @Override
+    public int countStudents(String search) throws SQLException {
+        String sql = COUNT_ALL + SEARCH_FILTER;
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
     }
 
     @Override
@@ -94,7 +156,8 @@ public class IDaoImp implements IDaoStudent {
             ps.setString(1, st.getFirstNameStudent());
             ps.setString(2, st.getLastNameStudent());
             ps.setDate(3, new java.sql.Date(st.getDateBirthStudent().getTime()));
-            ps.setInt(4, id);
+            setNullableClasseId(ps, 4, st.getIdClasse());
+            ps.setInt(5, id);
             ps.executeUpdate();
         }
     }
@@ -106,6 +169,28 @@ public class IDaoImp implements IDaoStudent {
         s.setFirstNameStudent(rs.getString("firstNameStudent"));
         s.setLastNameStudent(rs.getString("lastNameStudent"));
         s.setDateBirthStudent(rs.getDate("dateBirthStudent"));
+        int idClasse = rs.getInt("idClasse");
+        if (!rs.wasNull()) {
+            s.setIdClasse(idClasse);
+        }
+        s.setNomClasse(rs.getString("nomClasse"));
+        s.setNomFiliere(rs.getString("nomFiliere"));
         return s;
+    }
+
+    private void setNullableClasseId(PreparedStatement ps, int index, Integer idClasse)
+            throws SQLException {
+        if (idClasse == null) {
+            ps.setNull(index, Types.INTEGER);
+        } else {
+            ps.setInt(index, idClasse);
+        }
+    }
+
+    private void setSearchParameters(PreparedStatement ps, String search) throws SQLException {
+        String pattern = "%" + search + "%";
+        for (int i = 1; i <= 4; i++) {
+            ps.setString(i, pattern);
+        }
     }
 }

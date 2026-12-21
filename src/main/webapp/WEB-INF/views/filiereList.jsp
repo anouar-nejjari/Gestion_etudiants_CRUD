@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -18,6 +18,7 @@
         <h1 class="h4 mb-0">Filières</h1>
         <a class="btn btn-primary" href="${pageContext.request.contextPath}/filieres?action=new">+ Ajouter une filière</a>
     </div>
+    <%@ include file="_listSearch.jspf" %>
     <div class="card shadow-sm"><div class="table-responsive">
         <table class="table table-striped table-hover align-middle mb-0">
             <thead class="table-dark"><tr><th>ID</th><th>Code</th><th>Nom</th><th>Description</th><th class="text-end">Actions</th></tr></thead>
@@ -41,6 +42,7 @@
             </tbody>
         </table>
     </div></div>
+    <%@ include file="_pagination.jspf" %>
 </main>
 </body>
 </html>

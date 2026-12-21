@@ -15,6 +15,8 @@ public interface IDaoClasse {
      */
     void addClasse(Classe cl) throws SQLException;
     public List<Classe> getAllClasses() throws SQLException;
+    List<Classe> searchClasses(String search, int offset, int limit) throws SQLException;
+    int countClasses(String search) throws SQLException;
     public Classe getClasseById(int id) throws SQLException;
     public void deleteClasse(int id) throws SQLException;
     public void updateClasse(int id, Classe cl) throws SQLException;

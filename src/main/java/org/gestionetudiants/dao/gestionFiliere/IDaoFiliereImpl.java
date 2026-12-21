@@ -29,6 +29,9 @@ public class IDaoFiliereImpl implements IDaoFiliere {
         return DriverManager.getConnection(URL, USERNAME, PASSWORD);
     }
 
+    private static final String SEARCH_FILTER =
+            " WHERE code_filiere LIKE ? OR nom_filiere LIKE ? OR description LIKE ?";
+
     @Override
     public void addFiliere(Filiere filiere) throws SQLException {
         String sql = "INSERT INTO filiere (code_filiere, nom_filiere, description) VALUES (?, ?, ?)";
@@ -49,6 +52,36 @@ public class IDaoFiliereImpl implements IDaoFiliere {
             while (rs.next()) filieres.add(mapRow(rs));
         }
         return filieres;
+    }
+
+    @Override
+    public List<Filiere> searchFilieres(String search, int offset, int limit) throws SQLException {
+        List<Filiere> filieres = new ArrayList<>();
+        String sql = "SELECT * FROM filiere" + SEARCH_FILTER
+                + " ORDER BY id_filiere LIMIT ? OFFSET ?";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            ps.setInt(4, limit);
+            ps.setInt(5, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) filieres.add(mapRow(rs));
+            }
+        }
+        return filieres;
+    }
+
+    @Override
+    public int countFilieres(String search) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM filiere" + SEARCH_FILTER;
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
     }
 
     @Override
@@ -91,5 +124,10 @@ public class IDaoFiliereImpl implements IDaoFiliere {
         filiere.setNomFiliere(rs.getString("nom_filiere"));
         filiere.setDescription(rs.getString("description"));
         return filiere;
+    }
+
+    private void setSearchParameters(PreparedStatement ps, String search) throws SQLException {
+        String pattern = "%" + search + "%";
+        for (int i = 1; i <= 3; i++) ps.setString(i, pattern);
     }
 }

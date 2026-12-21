@@ -33,6 +33,12 @@ public class IDaoEnseignantImplt implements IDaoEnseignant {
             "SELECT e.id, e.first_name_enseignant, e.last_name_enseignant, e.email, "
                     + "e.specialite, e.id_filiere, f.nom_filiere AS nomFiliere "
                     + "FROM enseignant e LEFT JOIN filiere f ON e.id_filiere = f.id_filiere";
+    private static final String SEARCH_FILTER =
+            " WHERE e.first_name_enseignant LIKE ? OR e.last_name_enseignant LIKE ? "
+                    + "OR e.email LIKE ? OR e.specialite LIKE ? OR f.nom_filiere LIKE ?";
+    private static final String COUNT_ALL =
+            "SELECT COUNT(DISTINCT e.id) FROM enseignant e "
+                    + "LEFT JOIN filiere f ON e.id_filiere = f.id_filiere";
 
     @Override
     public void addEnseignant(Enseignant enseignant) throws SQLException {
@@ -58,6 +64,35 @@ public class IDaoEnseignantImplt implements IDaoEnseignant {
             while (rs.next()) enseignants.add(mapRow(rs));
         }
         return enseignants;
+    }
+
+    @Override
+    public List<Enseignant> searchEnseignants(String search, int offset, int limit)
+            throws SQLException {
+        List<Enseignant> enseignants = new ArrayList<>();
+        String sql = SELECT + SEARCH_FILTER + " ORDER BY e.id LIMIT ? OFFSET ?";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            ps.setInt(6, limit);
+            ps.setInt(7, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) enseignants.add(mapRow(rs));
+            }
+        }
+        return enseignants;
+    }
+
+    @Override
+    public int countEnseignants(String search) throws SQLException {
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(COUNT_ALL + SEARCH_FILTER)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
     }
 
     @Override
@@ -106,5 +141,10 @@ public class IDaoEnseignantImplt implements IDaoEnseignant {
         enseignant.setIdFiliere(rs.getInt("id_filiere"));
         enseignant.setNomFiliere(rs.getString("nomFiliere"));
         return enseignant;
+    }
+
+    private void setSearchParameters(PreparedStatement ps, String search) throws SQLException {
+        String pattern = "%" + search + "%";
+        for (int i = 1; i <= 5; i++) ps.setString(i, pattern);
     }
 }

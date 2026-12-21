@@ -35,6 +35,14 @@ public class IDaoNoteImplt implements IDaoNote {
                     + "m.nameMatiere AS matiereName FROM notes n "
                     + "JOIN students s ON s.id = n.idStudent "
                     + "JOIN matieres m ON m.idMatiere = n.idMatiere";
+    private static final String SEARCH_FILTER =
+            " WHERE CONCAT(s.firstNameStudent, ' ', s.lastNameStudent) LIKE ? "
+                    + "OR m.nameMatiere LIKE ? OR n.typeEvaluation LIKE ? "
+                    + "OR CAST(n.valeurNote AS CHAR) LIKE ?";
+    private static final String COUNT_ALL =
+            "SELECT COUNT(DISTINCT n.idNote) FROM notes n "
+                    + "JOIN students s ON s.id = n.idStudent "
+                    + "JOIN matieres m ON m.idMatiere = n.idMatiere";
 
     @Override
     public void addNote(Note note) throws SQLException {
@@ -59,6 +67,34 @@ public class IDaoNoteImplt implements IDaoNote {
             while (rs.next()) notes.add(mapRow(rs));
         }
         return notes;
+    }
+
+    @Override
+    public List<Note> searchNotes(String search, int offset, int limit) throws SQLException {
+        List<Note> notes = new ArrayList<>();
+        String sql = SELECT + SEARCH_FILTER + " ORDER BY n.idNote LIMIT ? OFFSET ?";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            ps.setInt(5, limit);
+            ps.setInt(6, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) notes.add(mapRow(rs));
+            }
+        }
+        return notes;
+    }
+
+    @Override
+    public int countNotes(String search) throws SQLException {
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(COUNT_ALL + SEARCH_FILTER)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
     }
 
     @Override
@@ -130,5 +166,10 @@ public class IDaoNoteImplt implements IDaoNote {
         note.setStudentName(rs.getString("studentName"));
         note.setMatiereName(rs.getString("matiereName"));
         return note;
+    }
+
+    private void setSearchParameters(PreparedStatement ps, String search) throws SQLException {
+        String pattern = "%" + search + "%";
+        for (int i = 1; i <= 4; i++) ps.setString(i, pattern);
     }
 }

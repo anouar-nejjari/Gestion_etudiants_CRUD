@@ -29,6 +29,10 @@ public class DaoMatiereImpl implements IDaoMatiere {
         return DriverManager.getConnection(URL, USERNAME, PASSWORD);
     }
 
+    private static final String SEARCH_FILTER =
+            " WHERE nameMatiere LIKE ? OR CAST(codeMatiere AS CHAR) LIKE ? "
+                    + "OR CAST(coefficientMatiere AS CHAR) LIKE ?";
+
     @Override
     public void addMatiere(Matiere matiere) throws SQLException {
         String sql = "INSERT INTO matieres(codeMatiere, nameMatiere, coefficientMatiere, "
@@ -51,6 +55,36 @@ public class DaoMatiereImpl implements IDaoMatiere {
             while (rs.next()) matieres.add(mapRow(rs));
         }
         return matieres;
+    }
+
+    @Override
+    public List<Matiere> searchMatieres(String search, int offset, int limit) throws SQLException {
+        List<Matiere> matieres = new ArrayList<>();
+        String sql = "SELECT * FROM matieres" + SEARCH_FILTER
+                + " ORDER BY idMatiere LIMIT ? OFFSET ?";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            ps.setInt(4, limit);
+            ps.setInt(5, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) matieres.add(mapRow(rs));
+            }
+        }
+        return matieres;
+    }
+
+    @Override
+    public int countMatieres(String search) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM matieres" + SEARCH_FILTER;
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
     }
 
     @Override
@@ -95,5 +129,10 @@ public class DaoMatiereImpl implements IDaoMatiere {
         matiere.setCoefficientMatiere(rs.getInt("coefficientMatiere"));
         matiere.setVolumeHoraireMatiere(rs.getDouble("volumeHoraireMatiere"));
         return matiere;
+    }
+
+    private void setSearchParameters(PreparedStatement ps, String search) throws SQLException {
+        String pattern = "%" + search + "%";
+        for (int i = 1; i <= 3; i++) ps.setString(i, pattern);
     }
 }

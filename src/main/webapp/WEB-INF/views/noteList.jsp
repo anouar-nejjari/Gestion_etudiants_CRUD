@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
@@ -19,6 +19,7 @@
         <h1 class="h4 mb-0">Notes</h1>
         <a class="btn btn-primary" href="${pageContext.request.contextPath}/notes?action=new">+ Ajouter une note</a>
     </div>
+    <%@ include file="_listSearch.jspf" %>
     <div class="card shadow-sm"><div class="table-responsive">
         <table class="table table-striped table-hover align-middle mb-0">
             <thead class="table-dark"><tr><th>ID</th><th>Étudiant</th><th>Matière</th><th>Note / 20</th><th>Évaluation</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
@@ -44,6 +45,7 @@
             </tbody>
         </table>
     </div></div>
+    <%@ include file="_pagination.jspf" %>
 </main>
 </body>
 </html>

@@ -1,0 +1,43 @@
+<c:if test="${totalPages > 1}">
+    <nav class="mt-3" aria-label="Pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item ${currentPage == 1 ? 'disabled' : ''}">
+                <c:choose>
+                    <c:when test="${currentPage == 1}">
+                        <span class="page-link">Précédent</span>
+                    </c:when>
+                    <c:otherwise>
+                        <c:url var="previousPageUrl" value="${listPath}">
+                            <c:param name="q" value="${search}"/>
+                            <c:param name="page" value="${currentPage - 1}"/>
+                        </c:url>
+                        <a class="page-link" href="${previousPageUrl}">Précédent</a>
+                    </c:otherwise>
+                </c:choose>
+            </li>
+            <c:forEach begin="${firstPage}" end="${lastPage}" var="pageNumber">
+                <li class="page-item ${pageNumber == currentPage ? 'active' : ''}">
+                    <c:url var="pageUrl" value="${listPath}">
+                        <c:param name="q" value="${search}"/>
+                        <c:param name="page" value="${pageNumber}"/>
+                    </c:url>
+                    <a class="page-link" href="${pageUrl}"><c:out value="${pageNumber}"/></a>
+                </li>
+            </c:forEach>
+            <li class="page-item ${currentPage == totalPages ? 'disabled' : ''}">
+                <c:choose>
+                    <c:when test="${currentPage == totalPages}">
+                        <span class="page-link">Suivant</span>
+                    </c:when>
+                    <c:otherwise>
+                        <c:url var="nextPageUrl" value="${listPath}">
+                            <c:param name="q" value="${search}"/>
+                            <c:param name="page" value="${currentPage + 1}"/>
+                        </c:url>
+                        <a class="page-link" href="${nextPageUrl}">Suivant</a>
+                    </c:otherwise>
+                </c:choose>
+            </li>
+        </ul>
+    </nav>
+</c:if>

@@ -1,0 +1,16 @@
+<form action="${pageContext.request.contextPath}${listPath}" method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <label for="listSearch" class="visually-hidden">Rechercher</label>
+        <input type="search" class="form-control" id="listSearch" name="q"
+               placeholder="<c:out value='${searchPlaceholder}'/>"
+               value="<c:out value='${search}'/>">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+        <c:if test="${not empty search}">
+            <a class="btn btn-outline-secondary"
+               href="${pageContext.request.contextPath}${listPath}">Effacer</a>
+        </c:if>
+    </div>
+    <div class="col-12 text-muted small"><c:out value="${totalItems}"/> Resultats</div>
+</form>

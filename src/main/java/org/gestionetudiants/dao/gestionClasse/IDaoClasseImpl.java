@@ -36,6 +36,12 @@ public class IDaoClasseImpl implements IDaoClasse {
                     + "LEFT JOIN filiere f ON c.idFiliere = f.id_filiere";
     private static final String SELECT_BY_ID =
             SELECT_ALL + " WHERE c.idClasse = ?";
+    private static final String SEARCH_FILTER =
+            " WHERE c.nomClasse LIKE ? OR c.niveau LIKE ? OR c.anneeScolaire LIKE ? "
+                    + "OR f.nom_filiere LIKE ?";
+    private static final String COUNT_ALL =
+            "SELECT COUNT(DISTINCT c.idClasse) FROM Classe c "
+                    + "LEFT JOIN filiere f ON c.idFiliere = f.id_filiere";
     private static final String UPDATE =
             "UPDATE Classe SET nomClasse = ?, niveau = ?, anneeScolaire = ?, idFiliere = ? "
                     + "WHERE idClasse = ?";
@@ -69,6 +75,34 @@ public class IDaoClasseImpl implements IDaoClasse {
             }
         }
         return classes;
+    }
+
+    @Override
+    public List<Classe> searchClasses(String search, int offset, int limit) throws SQLException {
+        List<Classe> classes = new ArrayList<>();
+        String sql = SELECT_ALL + SEARCH_FILTER + " ORDER BY c.idClasse LIMIT ? OFFSET ?";
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setSearchParameters(ps, search);
+            ps.setInt(5, limit);
+            ps.setInt(6, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) classes.add(mapRow(rs));
+            }
+        }
+        return classes;
+    }
+
+    @Override
+    public int countClasses(String search) throws SQLException {
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(COUNT_ALL + SEARCH_FILTER)) {
+            setSearchParameters(ps, search);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
     }
 
     @Override
@@ -114,5 +148,10 @@ public class IDaoClasseImpl implements IDaoClasse {
         c.setIdFiliere(rs.getInt("idFiliere"));
         c.setNomFiliere(rs.getString("nomFiliere"));
         return c;
+    }
+
+    private void setSearchParameters(PreparedStatement ps, String search) throws SQLException {
+        String pattern = "%" + search + "%";
+        for (int i = 1; i <= 4; i++) ps.setString(i, pattern);
     }
 }
